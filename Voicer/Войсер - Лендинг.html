@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Войсер — речевая аналитика для офлайн-розницы</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles/tokens.css" />
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <script type="text/babel" src="tweaks-panel.jsx"></script>
+  <script type="text/babel" src="components/Logo.jsx"></script>
+  <script type="text/babel" src="components/Nav.jsx"></script>
+  <script type="text/babel" src="components/Hero.jsx"></script>
+  <script type="text/babel" src="components/HeroVariants.jsx"></script>
+  <script type="text/babel" src="components/Problem.jsx"></script>
+  <script type="text/babel" src="components/HowItWorks.jsx"></script>
+  <script type="text/babel" src="components/ConversationAnalysis.jsx"></script>
+  <script type="text/babel" src="components/Features.jsx"></script>
+  <script type="text/babel" src="components/Dashboard.jsx"></script>
+  <script type="text/babel" src="components/Sections.jsx"></script>
+  <script type="text/babel" src="components/DemoCta.jsx"></script>
+
+  <script type="text/babel">
+    const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+      "theme": "light",
+      "heroVariant": "main",
+      "accent": "#2E5BFF"
+    }/*EDITMODE-END*/;
+
+    function App() {
+      const [tweaks, setTweaks] = useTweaks(TWEAK_DEFAULTS);
+
+      React.useEffect(() => {
+        document.documentElement.setAttribute("data-theme", tweaks.theme);
+        document.documentElement.style.setProperty("--accent", tweaks.accent);
+        // recompute soft tone
+        document.documentElement.style.setProperty("--accent-soft", `color-mix(in oklab, ${tweaks.accent} 12%, transparent)`);
+      }, [tweaks.theme, tweaks.accent]);
+
+      const HeroComp = tweaks.heroVariant === "split" ? HeroSplit
+        : tweaks.heroVariant === "bold" ? HeroBold
+        : Hero;
+
+      return (
+        <>
+          <Nav />
+          <HeroComp />
+          <Problem />
+          <HowItWorks />
+          <ConversationAnalysis />
+          <Features />
+          <Dashboard />
+          <ROICalculator />
+          <Cases />
+          <Compare />
+          <DemoCta />
+          <Footer />
+
+          <TweaksPanel title="Tweaks">
+            <TweakSection title="Тема">
+              <TweakRadio
+                value={tweaks.theme}
+                onChange={v => setTweaks({ theme: v })}
+                options={[
+                  { value: "light", label: "Светлая" },
+                  { value: "dark", label: "Тёмная" }
+                ]}
+              />
+            </TweakSection>
+            <TweakSection title="Hero">
+              <TweakRadio
+                value={tweaks.heroVariant}
+                onChange={v => setTweaks({ heroVariant: v })}
+                options={[
+                  { value: "main", label: "Центрированный + waveform" },
+                  { value: "split", label: "Split с дашбордом" },
+                  { value: "bold", label: "Крупный типографический" }
+                ]}
+              />
+            </TweakSection>
+            <TweakSection title="Акцентный цвет">
+              <TweakColor value={tweaks.accent} onChange={v => setTweaks({ accent: v })} />
+              <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
+                {["#2E5BFF","#0EA5E9","#10B981","#F59E0B","#EF4444","#0B0E14"].map(c => (
+                  <button key={c} onClick={() => setTweaks({ accent: c })} style={{
+                    width: 24, height: 24, borderRadius: 6,
+                    background: c, border: tweaks.accent === c ? "2px solid var(--ink)" : "1px solid var(--border)",
+                    cursor: "pointer"
+                  }} />
+                ))}
+              </div>
+            </TweakSection>
+          </TweaksPanel>
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
